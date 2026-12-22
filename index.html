@@ -989,12 +989,22 @@
     <div id="setSave" style="font-size:.74rem;line-height:1.8;margin-top:11px;padding-top:10px;border-top:1px dashed var(--border)"></div>
   </div>
 
+  <div class="card" style="border:2px solid #2e7d57">
+    <div class="card-title">⬆️ استيراد بياناتي من كلود</div>
+    <div style="font-size:.78rem;color:var(--muted);line-height:1.9;margin-bottom:10px">
+      بياناتك محفوظة في نسخة كلود، ولا تنتقل وحدها إلى هذا الرابط.<br>
+      ١) افتح نسخة كلود ← الضبط ← <b>تصدير JSON</b> فيُحفظ ملف في جهازك.<br>
+      ٢) ارجع هنا واضغط الزرّ أدناه واختر الملف — تعود بياناتك كاملة: الأيام والأهداف والمكتبة.
+    </div>
+    <button class="btn btn-outline btn-sm" data-a="impBtn">اختر ملف التصدير واستورد</button>
+  </div>
+
   <div class="card">
     <div class="card-title">رابط التطبيق</div>
     <div style="font-size:.76rem;color:var(--muted);line-height:1.85;margin-bottom:10px">
       انسخه وافتحه في كروم أو أيّ متصفّح، في أيّ جهاز. هو نفسه التطبيق بكل ما سجّلتَه فيه.
     </div>
-    <input id="appUrl" readonly value="https://claude.ai/artifact/TLBTMDHgDoYWr6FYnZsQao"
+    <input id="appUrl" readonly value="https://hafs-math.github.io/ebadati/"
       style="width:100%;padding:11px;border:1.5px solid var(--border);border-radius:11px;font-family:inherit;
              font-size:.8rem;text-align:left;direction:ltr;background:#fff;margin-bottom:9px" />
     <button class="btn btn-primary btn-sm" style="width:100%;padding:13px;font-weight:700" id="copyUrlBtn">📋 انسخ الرابط</button>
@@ -6635,11 +6645,11 @@ on('impFile', 'change', function(){
     try {
       var inc = migrate(JSON.parse(rd.result));
       if (!inc) return toast('ملف غير صالح');
-      Object.keys(inc.days).forEach(function(k){ S.days[k] = inc.days[k]; });
-      (inc.custom || []).forEach(function(c){
-        if (!(S.custom || []).some(function(x){ return x.n === c.n; })) (S.custom = S.custom || []).push(c);
-      });
-      touch(); toast('استُورد ✓');
+      var keep = S.days || {};                       // استيراد كامل: كل ما في الملف يعود كما هو
+      S = inc;
+      Object.keys(keep).forEach(function(k){ if (!S.days[k]) S.days[k] = keep[k]; });
+      touch(); toast('استُوردت بياناتك كاملة ✓');
+      setTimeout(function(){ location.reload(); }, 600);
     } catch(e){ toast('تعذّرت القراءة'); }
   };
   rd.readAsText(f);
