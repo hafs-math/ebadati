@@ -985,6 +985,17 @@
       <button class="chk" id="expBtn">تصدير ملف</button>
       <button class="chk" id="impBtn">استيراد ملف</button>
     </div>
+    <div style="font-size:.74rem;color:var(--muted);line-height:1.8;margin:11px 0 6px">
+      وإن لم يعمل التنزيل، انقلها نصّاً: اضغط «اعرض بياناتي نصّاً» وانسخ ما يظهر، ثم الصقه في الصندوق
+      نفسه في التطبيق الآخر واضغط «استورد من النصّ».
+    </div>
+    <textarea id="xferBox" placeholder="هنا يظهر نصّ بياناتك، أو الصق النصّ المنسوخ"
+      style="width:100%;box-sizing:border-box;height:90px;padding:9px;border:1.5px solid var(--border);
+             border-radius:11px;font-family:monospace;font-size:.7rem;direction:ltr"></textarea>
+    <div class="chk-row" style="margin-top:7px">
+      <button class="chk" data-a="expTxt">اعرض بياناتي نصّاً</button>
+      <button class="chk" data-a="impTxt">استورد من النصّ</button>
+    </div>
     <input type="file" id="impFile" accept="application/json" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap" />
     <div id="setSave" style="font-size:.74rem;line-height:1.8;margin-top:11px;padding-top:10px;border-top:1px dashed var(--border)"></div>
   </div>
@@ -6536,6 +6547,33 @@ document.addEventListener('click', function(e){
       return addCustomMuhlik();
     }
     case 'resetBtn': return askReset();
+    case 'expTxt': {
+      var bx = $('xferBox');
+      if (!bx) return;
+      bx.value = JSON.stringify(S);
+      bx.focus(); bx.select();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText)
+          navigator.clipboard.writeText(bx.value).then(function(){ toast('نُسخت بياناتك ✓'); },
+            function(){ toast('اضغط مطوّلاً على النصّ ثم «نسخ»'); });
+        else toast('اضغط مطوّلاً على النصّ ثم «نسخ»');
+      } catch(e){ toast('اضغط مطوّلاً على النصّ ثم «نسخ»'); }
+      return;
+    }
+    case 'impTxt': {
+      var bx2 = $('xferBox');
+      if (!bx2 || !bx2.value.trim()) return toast('الصق النصّ أولاً');
+      try {
+        var inc2 = migrate(JSON.parse(bx2.value));
+        if (!inc2) return toast('النصّ غير صالح');
+        var keep2 = S.days || {};
+        S = inc2;
+        Object.keys(keep2).forEach(function(k){ if (!S.days[k]) S.days[k] = keep2[k]; });
+        touch(); toast('استُوردت بياناتك كاملة ✓');
+        setTimeout(function(){ location.reload(); }, 700);
+      } catch(e){ toast('تعذّرت قراءة النصّ'); }
+      return;
+    }
     case 'expBtn': return exportJson();
     case 'impBtn': return $('impFile').click();
   }
