@@ -6710,5 +6710,10 @@ try { initSync(); } catch(e){ setSync('off','تعذّر الربط'); }
 })();
 
 </script>
+<script>
+if ('serviceWorker' in navigator) window.addEventListener('load', function(){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+});
+</script>
 </body>
 </html>
