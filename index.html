@@ -993,8 +993,8 @@
       style="width:100%;box-sizing:border-box;height:90px;padding:9px;border:1.5px solid var(--border);
              border-radius:11px;font-family:monospace;font-size:.7rem;direction:ltr"></textarea>
     <div class="chk-row" style="margin-top:7px">
-      <button class="chk" data-a="expTxt">اعرض بياناتي نصّاً</button>
-      <button class="chk" data-a="impTxt">استورد من النصّ</button>
+      <button class="chk" id="expTxt">اعرض بياناتي نصّاً</button>
+      <button class="chk" id="impTxt">استورد من النصّ</button>
     </div>
     <input type="file" id="impFile" accept="application/json" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap" />
     <div id="setSave" style="font-size:.74rem;line-height:1.8;margin-top:11px;padding-top:10px;border-top:1px dashed var(--border)"></div>
@@ -1007,7 +1007,7 @@
       ١) افتح نسخة كلود ← الضبط ← <b>تصدير JSON</b> فيُحفظ ملف في جهازك.<br>
       ٢) ارجع هنا واضغط الزرّ أدناه واختر الملف — تعود بياناتك كاملة: الأيام والأهداف والمكتبة.
     </div>
-    <button class="btn btn-outline btn-sm" data-a="impBtn">اختر ملف التصدير واستورد</button>
+    <button class="btn btn-outline btn-sm" id="impBtn2">اختر ملف التصدير واستورد</button>
   </div>
 
   <div class="card">
@@ -6547,6 +6547,7 @@ document.addEventListener('click', function(e){
       return addCustomMuhlik();
     }
     case 'resetBtn': return askReset();
+    case 'impBtn2': return $('impFile').click();
     case 'expTxt': {
       var bx = $('xferBox');
       if (!bx) return;
