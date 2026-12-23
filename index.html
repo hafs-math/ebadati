@@ -6716,6 +6716,15 @@ function ghSaveCfg(){
 function ghState(msg){
   var el = $('ghState'); if (el) el.textContent = msg;
 }
+function dayScore(d){                                     // كم فيه من تسجيل فعليّ
+  var n = 0;
+  (function walk(v){
+    if (v == null || v === 0 || v === '' || v === false) return;
+    if (typeof v === 'object'){ Object.keys(v).forEach(function(k){ walk(v[k]); }); return; }
+    n++;
+  })(d);
+  return n;
+}
 function ghApi(path, opts){
   opts = opts || {};
   opts.headers = { 'Authorization': 'Bearer ' + GH.tok, 'Accept': 'application/vnd.github+json' };
@@ -6775,7 +6784,11 @@ function ghDownload(quiet, force){
     }
     var keep = S.days || {};
     S = inc;
-    Object.keys(keep).forEach(function(k){ if (!S.days[k]) S.days[k] = keep[k]; });
+    S.days = S.days || {};
+    Object.keys(keep).forEach(function(k){                 // دمج آمن: لا يضيع تسجيل
+      if (!S.days[k]) { S.days[k] = keep[k]; return; }
+      if (dayScore(keep[k]) > dayScore(S.days[k])) S.days[k] = keep[k];
+    });
     saveLocal();
     ghState('وصلت بياناتك ✓' + info);
     if (!quiet) toast('وصلت بياناتك ✓');
@@ -6787,7 +6800,9 @@ function ghDownload(quiet, force){
       return;
     }
     try { sessionStorage.setItem('ib_gh_reloaded', '1'); } catch(e){}
-    setTimeout(function(){ location.reload(); }, 600);
+    GH.busy = false;
+    ghUpload(true);                                        // أعِد رفع المدموج
+    setTimeout(function(){ location.reload(); }, 1200);
   }).catch(function(e){
     ghState('تعذّر الجلب: ' + e.message);
     if (!quiet) toast('تعذّر الجلب');
