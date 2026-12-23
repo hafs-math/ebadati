@@ -6756,14 +6756,16 @@ function ghDownload(quiet){
   }).then(function(txt){
     var inc = migrate(JSON.parse(txt));
     if (!inc) throw new Error('ملف غير صالح');
+    var same = false;
+    try { same = JSON.stringify(inc) === JSON.stringify(S); } catch(e){}
+    if (same){                                        // المحتوى نفسه حرفاً بحرف
+      ghState('بياناتك محدَّثة ✓');
+      if (!quiet) toast('بياناتك محدَّثة ✓');
+      GH.busy = false; return;
+    }
     if ((inc.updated || 0) < (S.updated || 0)){
       ghState('بيانات هذا الجهاز أحدث — لم يُغيَّر شيء. ارفعها إن أردت.');
       if (!quiet) toast('بيانات جهازك أحدث');
-      GH.busy = false; return;
-    }
-    if ((inc.updated || 0) === (S.updated || 0)){      // لا جديد: لا إعادة تحميل
-      ghState('بياناتك محدَّثة ✓');
-      if (!quiet) toast('بياناتك محدَّثة ✓');
       GH.busy = false; return;
     }
     var keep = S.days || {};
