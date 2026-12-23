@@ -1019,6 +1019,9 @@
       <button class="chk" id="ghUp">⬆️ رفع بياناتي</button>
       <button class="chk" id="ghDown">⬇️ جلب بياناتي</button>
     </div>
+    <div class="chk-row" style="margin-top:7px">
+      <button class="chk" id="ghForce">⬇️ جلب قسريّ (يستبدل ما في هذا الجهاز)</button>
+    </div>
     <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.78rem;font-weight:700">
       <input type="checkbox" id="ghAuto" style="width:18px;height:18px" />
       مزامنة تلقائية عند الفتح وبعد كل تغيير
@@ -6745,7 +6748,7 @@ function ghUpload(quiet){
     if (!quiet) toast('تعذّر الرفع');
   }).then(function(){ GH.busy = false; });
 }
-function ghDownload(quiet){
+function ghDownload(quiet, force){
   if (!GH.tok || !GH.gist) { if (!quiet) toast('ضع المفتاح ثم ارفع مرّة واحدة'); return Promise.resolve(); }
   if (GH.busy) return Promise.resolve();
   GH.busy = true; ghState('جارٍ الجلب…');
@@ -6756,15 +6759,17 @@ function ghDownload(quiet){
   }).then(function(txt){
     var inc = migrate(JSON.parse(txt));
     if (!inc) throw new Error('ملف غير صالح');
+    var nR = Object.keys(inc.days || {}).length, nL = Object.keys(S.days || {}).length;
+    var info = ' (السحابة ' + nR + ' يوماً · جهازك ' + nL + ' يوماً)';
     var same = false;
     try { same = JSON.stringify(inc) === JSON.stringify(S); } catch(e){}
-    if (same){                                        // المحتوى نفسه حرفاً بحرف
-      ghState('بياناتك محدَّثة ✓');
+    if (same && !force){
+      ghState('بياناتك محدَّثة ✓' + info);
       if (!quiet) toast('بياناتك محدَّثة ✓');
       GH.busy = false; return;
     }
-    if ((inc.updated || 0) < (S.updated || 0)){
-      ghState('بيانات هذا الجهاز أحدث — لم يُغيَّر شيء. ارفعها إن أردت.');
+    if (!force && (inc.updated || 0) < (S.updated || 0)){
+      ghState('بيانات هذا الجهاز أحدث — لم يُغيَّر شيء' + info);
       if (!quiet) toast('بيانات جهازك أحدث');
       GH.busy = false; return;
     }
@@ -6772,7 +6777,7 @@ function ghDownload(quiet){
     S = inc;
     Object.keys(keep).forEach(function(k){ if (!S.days[k]) S.days[k] = keep[k]; });
     saveLocal();
-    ghState('وصلت بياناتك ✓');
+    ghState('وصلت بياناتك ✓' + info);
     if (!quiet) toast('وصلت بياناتك ✓');
     var once = false;
     try { once = sessionStorage.getItem('ib_gh_reloaded') === '1'; } catch(e){}
@@ -6820,6 +6825,7 @@ function ghInitUI(){
   };
   $('ghUp').onclick   = function(){ $('ghSave').onclick(); ghUpload(false); };
   $('ghDown').onclick = function(){ $('ghSave').onclick(); ghDownload(false); };
+  $('ghForce').onclick = function(){ $('ghSave').onclick(); ghDownload(false, true); };
   $('ghAuto').onchange = function(){ GH.auto = this.checked; ghSaveCfg(); };
 }
 
