@@ -6793,7 +6793,14 @@ function ghAutoPush(){
   clearTimeout(ghTimer);
   ghTimer = setTimeout(function(){ ghUpload(true); }, 2500);
 }
-window.GH_AUTOSTART = function(){ if (GH.auto && GH.tok && GH.gist) ghDownload(true); };
+window.GH_AUTOSTART = function(){
+  if (location.search.indexOf('nosync') >= 0){      // مخرج الطوارئ: يوقف المزامنة التلقائية
+    GH.auto = false; ghSaveCfg();
+    try { sessionStorage.setItem('ib_gh_reloaded', '1'); } catch(e){}
+    return;
+  }
+  if (GH.auto && GH.tok && GH.gist) ghDownload(true);
+};
 function ghInitUI(){
   if (!$('ghTok')) return;
   $('ghTok').value = GH.tok ? '••••••••••••' : '';
