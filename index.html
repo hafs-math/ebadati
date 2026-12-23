@@ -6704,7 +6704,7 @@ var GH_FILE = 'ibadat-data.json';
 try {
   GH.tok  = localStorage.getItem('ib_gh_tok')  || '';
   GH.gist = localStorage.getItem('ib_gh_gist') || '';
-  GH.auto = localStorage.getItem('ib_gh_auto') === '1';
+  GH.auto = localStorage.getItem('ib_gh_auto') !== '0';   // التلقائية مفعَّلة افتراضاً
 } catch(e){}
 function ghSaveCfg(){
   try {
@@ -6733,6 +6733,14 @@ function ghApi(path, opts){
     return r.json();
   });
 }
+function ghFind(){                                   // يبحث عن ملفك قبل أن ينشئ جديداً
+  if (GH.gist) return Promise.resolve(GH.gist);
+  return ghApi('/gists?per_page=100').then(function(list){
+    for (var i = 0; i < list.length; i++)
+      if (list[i].files && list[i].files[GH_FILE]) return (GH.gist = list[i].id);
+    return '';
+  }).catch(function(){ return ''; });
+}
 function ghUpload(quiet){
   if (!GH.tok) { if (!quiet) toast('ضع المفتاح أولاً'); return Promise.resolve(); }
   if (GH.busy) return Promise.resolve();
@@ -6742,11 +6750,10 @@ function ghUpload(quiet){
     public: false,
     files: (function(o){ o[GH_FILE] = { content: JSON.stringify(S) }; return o; })({})
   });
-  var p = GH.gist
-    ? ghApi('/gists/' + GH.gist, { method:'PATCH', body:body })
-    : ghApi('/gists', { method:'POST', body:JSON.stringify({
-        description:'عباداتي — نسخة بياناتي', public:false,
-        files:(function(o){ o[GH_FILE] = { content: JSON.stringify(S) }; return o; })({}) }) });
+  var p = ghFind().then(function(id){
+    return id ? ghApi('/gists/' + id, { method:'PATCH', body:body })
+              : ghApi('/gists', { method:'POST', body:body });
+  });
   return p.then(function(g){
     GH.gist = g.id; ghSaveCfg();
     if ($('ghGist')) $('ghGist').value = g.id;
@@ -6758,10 +6765,13 @@ function ghUpload(quiet){
   }).then(function(){ GH.busy = false; });
 }
 function ghDownload(quiet, force){
-  if (!GH.tok || !GH.gist) { if (!quiet) toast('ضع المفتاح ثم ارفع مرّة واحدة'); return Promise.resolve(); }
+  if (!GH.tok) { if (!quiet) toast('ضع المفتاح أولاً'); return Promise.resolve(); }
   if (GH.busy) return Promise.resolve();
   GH.busy = true; ghState('جارٍ الجلب…');
-  return ghApi('/gists/' + GH.gist).then(function(g){
+  return ghFind().then(function(id){
+    if (!id) throw new Error('لا يوجد ملف بعد — ارفع مرّة');
+    return ghApi('/gists/' + id);
+  }).then(function(g){
     var f = g.files && g.files[GH_FILE];
     if (!f) throw new Error('لا يوجد ملف');
     return f.truncated && f.raw_url ? fetch(f.raw_url).then(function(r){ return r.text(); }) : f.content;
