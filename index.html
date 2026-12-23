@@ -6792,6 +6792,11 @@ function ghDownload(quiet, force){
       if (!quiet) toast('بيانات جهازك أحدث');
       GH.busy = false; return;
     }
+    if (nR === 0 && nL > 0){                     // السحابة فارغة: ارفع ولا تمحُ
+      ghState('السحابة فارغة — رفعتُ بيانات هذا الجهاز بدلاً من محوها');
+      GH.busy = false;
+      return ghUpload(quiet);
+    }
     var keep = S.days || {};
     S = inc;
     S.days = S.days || {};
