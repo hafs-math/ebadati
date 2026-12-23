@@ -6761,12 +6761,25 @@ function ghDownload(quiet){
       if (!quiet) toast('بيانات جهازك أحدث');
       GH.busy = false; return;
     }
+    if ((inc.updated || 0) === (S.updated || 0)){      // لا جديد: لا إعادة تحميل
+      ghState('بياناتك محدَّثة ✓');
+      if (!quiet) toast('بياناتك محدَّثة ✓');
+      GH.busy = false; return;
+    }
     var keep = S.days || {};
     S = inc;
     Object.keys(keep).forEach(function(k){ if (!S.days[k]) S.days[k] = keep[k]; });
     saveLocal();
     ghState('وصلت بياناتك ✓');
     if (!quiet) toast('وصلت بياناتك ✓');
+    var once = false;
+    try { once = sessionStorage.getItem('ib_gh_reloaded') === '1'; } catch(e){}
+    if (once){                                          // حدّثنا مرّة في هذه الجلسة، فلا تكرار
+      GH.busy = false;
+      try { renderAll(); renderSave(); } catch(e){}
+      return;
+    }
+    try { sessionStorage.setItem('ib_gh_reloaded', '1'); } catch(e){}
     setTimeout(function(){ location.reload(); }, 600);
   }).catch(function(e){
     ghState('تعذّر الجلب: ' + e.message);
