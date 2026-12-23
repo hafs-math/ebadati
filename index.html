@@ -6875,9 +6875,11 @@ on('impFile', 'change', function(){
     try {
       var inc = migrate(JSON.parse(rd.result));
       if (!inc) return toast('ملف غير صالح');
-      var keep = S.days || {};                       // استيراد كامل: كل ما في الملف يعود كما هو
-      S = inc;
-      Object.keys(keep).forEach(function(k){ if (!S.days[k]) S.days[k] = keep[k]; });
+      var keep = S.days || {};
+      S = inc; S.days = S.days || {};
+      Object.keys(keep).forEach(function(k){            // الأغنى يبقى، فلا يُمحى تسجيل
+        if (!S.days[k] || dayScore(keep[k]) > dayScore(S.days[k])) S.days[k] = keep[k];
+      });
       touch(); toast('استُوردت بياناتك كاملة ✓');
       setTimeout(function(){ location.reload(); }, 600);
     } catch(e){ toast('تعذّرت القراءة'); }

@@ -1,5 +1,5 @@
 /* عباداتي — عامل الخدمة: يجعل التطبيق قابلاً للتثبيت ويعمل بلا إنترنت */
-var CACHE = 'ibadat-v8';
+var CACHE = 'ibadat-v9';
 var ASSETS = ['./', './index.html', './manifest.webmanifest',
               './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function(e){
